@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Zakat Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    margin: 0;
+    font-family: Segoe UI, Tahoma, sans-serif;
+    background: linear-gradient(180deg,#08140f,#0b1f17);
+    color: #eaeaea;
+  }
+  header {
+    text-align: center;
+    padding: 25px;
+    background: radial-gradient(circle at top,#134e3a,#08140f);
+  }
+  .container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #132f25;
+    border-radius: 12px;
+  }
+  h2 {
+    color: #c9a227;
+    border-bottom: 2px solid #c9a227;
+    padding-bottom: 5px;
+  }
+  .field {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  input, select {
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+  }
+  .summary {
+    background: #0e241c;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+  footer {
+    margin-top: 30px;
+    padding: 20px;
+    text-align: center;
+    background: linear-gradient(135deg,#134e3a,#08140f);
+    border-radius: 12px;
+    color: #c9a227;
+    font-weight: 600;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="font-size:1.2em;">وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ</div>
+  <h1>Know Your Zakat Today</h1>
+  <p id="hijri"></p>
+  <p>Enter values as on your Zakat due date</p>
+</header>
+
+<div class="container">
+
+<h2>Personal Assets</h2>
+
+<div class="field">
+  <label>Gold (grams)</label>
+  <input type="number" id="gold" value="0">
+</div>
+
+<!-- GOLD PURITY -->
+<div class="field">
+  <label>
+    Gold Purity
+    <span title="Zakat is calculated on actual gold content, not jewellery price.">ⓘ</span>
+  </label>
+  <select id="goldPurity">
+    <option value="1">24K / Pure Gold (99.9%)</option>
+    <option value="0.916" selected>22K (Common Jewellery – 91.6%)</option>
+    <option value="0.75">18K Jewellery (75%)</option>
+  </select>
+</div>
+
+<div class="field">
+  <label>Gold Price (per gram)</label>
+ <input type="number" id="goldPrice" value="17308">
+</div>
+
+<div class="field">
+  <label>Silver (grams)</label>
+  <input type="number" id="silver" value="0">
+</div>
+
+<div class="field">
+  <label>Silver Price (per gram)</label>
+  <input type="number" id="silverPrice" value="300">
+</div>
+
+<div class="field">
+  <label>Cash in Hand</label>
+  <input type="number" id="cash" value="0">
+</div>
+
+<div class="field">
+  <label>Bank Balance</label>
+  <input type="number" id="bank" value="0">
+</div>
+
+<div class="field">
+  <label>Receivables</label>
+  <input type="number" id="receivables" value="0">
+</div>
+
+<div class="field">
+  <label>Investments</label>
+  <input type="number" id="investments" value="0">
+</div>
+
+<div class="field">
+  <label>Other Liquid Wealth</label>
+  <input type="number" id="other" value="0">
+</div>
+
+<div class="field">
+  <label>Personal Liabilities</label>
+  <input type="number" id="liabilities" value="0">
+</div>
+
+<h2>Business Assets</h2>
+
+<div class="field">
+  <label>Closing Stock</label>
+  <input type="number" id="stock" value="0">
+</div>
+
+<div class="field">
+  <label>Business Cash / Bank</label>
+  <input type="number" id="businessCash" value="0">
+</div>
+
+<div class="field">
+  <label>Customer Receivables</label>
+  <input type="number" id="businessRec" value="0">
+</div>
+
+<div class="field">
+  <label>Business Liabilities</label>
+  <input type="number" id="businessLiab" value="0">
+</div>
+
+<div class="summary">
+  <p>Total Net Wealth: ₹ <span id="net">0.00</span></p>
+  <p><strong>Zakat Payable (2.5%): ₹ <span id="zakat">0.00</span></strong></p>
+  <p id="status">Below Nisab → No Zakat due</p>
+  <p>Nisab (Silver): ₹1,83,708</p>
+</div>
+
+</div>
+
+<footer>
+  <div style="background:#0b2a20;padding:15px;border-radius:10px;border:2px solid #c9a227;">
+    You can ask <strong>Deeni Masail (Doubts)</strong> with<br>
+    <strong>Mufti Sahab Abdul Mujeeb</strong><br>
+    📞 +91 91548 38231
+  </div>
+</footer>
+
+<script>
+  /* Hijri Date */
+  const hijri = new Intl.DateTimeFormat(
+    'en-TN-u-ca-islamic',
+    { day:'numeric', month:'long', year:'numeric' }
+  );
+  document.getElementById('hijri').innerText =
+    'Hijri Date: ' + hijri.format(new Date());
+
+  function calculate() {
+    const gold = +goldInput.value || 0;
+    const goldPrice = +goldPriceInput.value || 0;
+    const goldPurity = +goldPuritySelect.value || 1;
+
+    const silver = +silverInput.value || 0;
+    const silverPrice = +silverPriceInput.value || 0;
+
+    const assets =
+      gold * goldPrice * goldPurity +
+      silver * silverPrice +
+      +cashInput.value +
+      +bankInput.value +
+      +receivablesInput.value +
+      +investmentsInput.value +
+      +otherInput.value +
+      +stockInput.value +
+      +businessCashInput.value +
+      +businessRecInput.value;
+
+    const liabilities =
+      +liabilitiesInput.value +
+      +businessLiabInput.value;
+
+    const net = assets - liabilities;
+    const zakat = net > 0 ? net * 0.025 : 0;
+
+    netSpan.textContent = net.toFixed(2);
+    zakatSpan.textContent = zakat.toFixed(2);
+
+    statusP.textContent =
+      net >= 183708
+      ? 'Zakat is obligatory (Above Nisab)'
+      : 'Below Nisab → No Zakat due';
+  }
+
+  const goldInput = document.getElementById('gold');
+  const goldPriceInput = document.getElementById('goldPrice');
+  const goldPuritySelect = document.getElementById('goldPurity');
+  const silverInput = document.getElementById('silver');
+  const silverPriceInput = document.getElementById('silverPrice');
+  const cashInput = document.getElementById('cash');
+  const bankInput = document.getElementById('bank');
+  const receivablesInput = document.getElementById('receivables');
+  const investmentsInput = document.getElementById('investments');
+  const otherInput = document.getElementById('other');
+  const liabilitiesInput = document.getElementById('liabilities');
+  const stockInput = document.getElementById('stock');
+  const businessCashInput = document.getElementById('businessCash');
+  const businessRecInput = document.getElementById('businessRec');
+  const businessLiabInput = document.getElementById('businessLiab');
+
+  const netSpan = document.getElementById('net');
+  const zakatSpan = document.getElementById('zakat');
+  const statusP = document.getElementById('status');
+
+  document.querySelectorAll('input,select').forEach(el =>
+    el.addEventListener('input', calculate)
+  );
+
+  calculate();
+</script>
+
+</body>
+</html>
